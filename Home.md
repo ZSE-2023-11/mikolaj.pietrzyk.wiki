@@ -27,31 +27,64 @@ $conn->close();
 $inputUsername = "example_user";
 $inputPassword = "tajneHaslo";
 
-// Generowanie soli
-$salt = generateSalt();
-
-// Haszowanie hasła z użyciem soli
-$hashedPassword = password_hash($inputPassword . $salt, PASSWORD_DEFAULT);
-
 // Połączenie z bazą danych (przykład)
 $conn = new mysqli("host", "username", "password", "database");
 
-// Dodanie użytkownika do bazy danych
-$sql = "INSERT INTO users (username, password, salt) VALUES (?, ?, ?)";
+// Sprawdzenie, czy użytkownik istnieje
+$sql = "SELECT * FROM users WHERE username = ?";
 $stmt = $conn->prepare($sql);
-$stmt->bind_param("sss", $inputUsername, $hashedPassword, $salt);
+$stmt->bind_param("s", $inputUsername);
 $stmt->execute();
+$result = $stmt->get_result();
 
-echo "Użytkownik dodany do bazy danych.";
+if ($result->num_rows > 0) {
+    // Użytkownik istnieje, sprawdź hasło
+    $row = $result->fetch_assoc();
+    $hashedPassword = $row['password'];
+    $salt = $row['salt'];
+
+    // Sprawdzenie hasła z użyciem funkcji password_verify
+    if (password_verify($inputPassword . $salt, $hashedPassword)) {
+        echo "Logowanie udane. Witaj, " . $inputUsername . "!";
+    } else {
+        echo "Nieprawidłowe hasło.";
+    }
+} else {
+    // Użytkownik nie istnieje
+    echo "Nieprawidłowy użytkownik.";
+}
 
 // Zamknięcie połączenia z bazą danych
 $stmt->close();
 $conn->close();
+?>
 
+<?php
 // Funkcja do generowania soli
 function generateSalt($length = 16)
 {
     return bin2hex(random_bytes($length));
+}
+
+// Funkcja do dodawania użytkownika do bazy danych
+function addUserToDatabase($conn, $inputUsername, $inputPassword)
+{
+    // Generowanie soli
+    $salt = generateSalt();
+
+    // Haszowanie hasła z użyciem soli
+    $hashedPassword = password_hash($inputPassword . $salt, PASSWORD_DEFAULT);
+
+    // Dodanie użytkownika do bazy danych
+    $sql = "INSERT INTO users (username, password, salt) VALUES (?, ?, ?)";
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("sss", $inputUsername, $hashedPassword, $salt);
+    $stmt->execute();
+
+    echo "Użytkownik dodany do bazy danych.";
+
+    // Zamknięcie połączenia z bazą danych
+    $stmt->close();
 }
 ?>
 ```

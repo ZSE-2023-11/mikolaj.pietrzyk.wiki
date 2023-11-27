@@ -1,5 +1,5 @@
 # zadanie 4 
-## Zad1
+## kod do zapisu zaszyfrowanych danych w bazie
 ```php
 <?php
 // Dane do zapisania w bazie 
@@ -20,7 +20,7 @@ $stmt->close();
 $conn->close(); 
 ?>
 ```
-## Zad2 
+## kod sprawdzający dane logowania z szyfrowaniem
 ```php
 <?php 
 // Dane logowania z formularza (przykład) 

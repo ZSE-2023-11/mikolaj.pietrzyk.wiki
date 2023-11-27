@@ -21,6 +21,7 @@ $conn->close();
 ?>
 ```
 ## Kod sprawdzający dane logowania z szyfrowaniem
+```php
 <?php
 // Dane logowania z formularza (przykład)
 $inputUsername = "example_user";
@@ -53,3 +54,4 @@ function generateSalt($length = 16)
     return bin2hex(random_bytes($length));
 }
 ?>
+```

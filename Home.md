@@ -33,33 +33,28 @@ $conn->close();
 ```
 ## Przedstawić kod sprawdzający dane logowania z szyfrowaniem
 ```php
+<?php
+// Dane logowania z formularza (przykład)
+$inputUsername = "example_user";
+$inputPassword = "tajneHaslo";
 
-<?php 
-// Dane logowania z formularza (przykład) 
-$inputUsername = "example_user"; 
-$inputPassword = "tajneHaslo"; 
-// Pobranie danych użytkownika z bazy danych 
-$sql = "SELECT * FROM users WHERE username = ?"; 
-$stmt = $conn->prepare($sql); 
-$stmt->bind_param("s", $inputUsername); 
-$stmt->execute(); 
-$result = $stmt->get_result(); 
-if ($result->num_rows > 0) { 
-    // Użytkownik istnieje, sprawdź hasło 
-    $row = $result->fetch_assoc(); 
-    $hashedPassword = $row['password']; 
-    $salt = $row['salt']; 
-    // Sprawdzenie hasła z użyciem funkcji password_verify 
-    if (password_verify($inputPassword . $salt, $hashedPassword)) { 
-        echo "Logowanie udane. Witaj, " . $inputUsername . "!"; 
-    } else { 
-        echo "Nieprawidłowe hasło."; 
-    } 
-} else { 
-    echo "Nieprawidłowy użytkownik."; 
-} 
-// Zamknięcie połączenia z bazą danych 
-$stmt->close(); 
-$conn->close(); 
-?> 
+// Pobranie danych użytkownika z bazy danych
+$sql = "SELECT * FROM users WHERE username = ? AND password = ?";
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("ss", $inputUsername, $inputPassword);
+$stmt->execute();
+$result = $stmt->get_result();
+
+if ($result->num_rows > 0) {
+    // Użytkownik istnieje i hasło jest prawidłowe
+    echo "Logowanie udane. Witaj, " . $inputUsername . "!";
+} else {
+    // Użytkownik nie istnieje lub hasło jest nieprawidłowe
+    echo "Nieprawidłowy użytkownik lub hasło.";
+}
+
+// Zamknięcie połączenia z bazą danych
+$stmt->close();
+$conn->close();
+?>
 ```

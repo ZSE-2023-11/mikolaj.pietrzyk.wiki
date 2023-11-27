@@ -1,5 +1,5 @@
 # Zadanie4
-## Przedstawić przykłady kodu do zapisu zaszyfrowanych danych w bazie(pomijamy connect tylko zapis)
+## Przedstawić przykłady kodu do zapisu zaszyfrowanych danych w bazie
 ```php
 <?php
 // Dane do zapisania w bazie

@@ -39,18 +39,28 @@ $inputUsername = "example_user";
 $inputPassword = "tajneHaslo";
 
 // Pobranie danych użytkownika z bazy danych
-$sql = "SELECT * FROM users WHERE username = ? AND password = ?";
+$sql = "SELECT * FROM users WHERE username = ?";
 $stmt = $conn->prepare($sql);
-$stmt->bind_param("ss", $inputUsername, $inputPassword);
+$stmt->bind_param("s", $inputUsername);
 $stmt->execute();
 $result = $stmt->get_result();
 
 if ($result->num_rows > 0) {
-    // Użytkownik istnieje i hasło jest prawidłowe
-    echo "Logowanie udane. Witaj, " . $inputUsername . "!";
+    // Użytkownik istnieje
+    $row = $result->fetch_assoc();
+    $storedPassword = $row['password'];
+
+    // Weryfikacja hasła
+    if (password_verify($inputPassword, $storedPassword)) {
+        // Użytkownik istnieje i hasło jest prawidłowe
+        echo "Logowanie udane. Witaj, " . $inputUsername . "!";
+    } else {
+        // Hasło jest nieprawidłowe
+        echo "Nieprawidłowe hasło.";
+    }
 } else {
-    // Użytkownik nie istnieje lub hasło jest nieprawidłowe
-    echo "Nieprawidłowy użytkownik lub hasło.";
+    // Użytkownik nie istnieje
+    echo "Nieprawidłowy użytkownik.";
 }
 
 // Zamknięcie połączenia z bazą danych
